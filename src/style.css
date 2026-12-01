@@ -1,10 +1,159 @@
-/* このゲームの遊びの見た目。共通の見た目（タイトル画面・⏏・？・はねる動き）は src/common/common.css */
+/* なかまさがしの遊びの見た目。横向きのスマホ・タブレット・PC が主。共通の見た目（タイトル画面・⏏・？・点・はねる／揺れる動き）は src/common/common.css */
 
+:root {
+  /* お手本の枠。選ぶ絵（白いカード）と見分けるための色（共通の --accent の緑とは別） */
+  --sample-frame: #3b6fc4;
+  --sample-size: clamp(80px, 22vmin, 160px);
+}
+
+/* 上の段（🔊 とお手本。左右の ⏏・？ は共通の見た目で角に置く）・真ん中の段（4 枚）・下の段（点の並び） */
 .play-screen {
   position: relative;
   height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  row-gap: clamp(8px, 3vmin, 24px);
   padding-block: max(12px, env(safe-area-inset-top, 0px))
     max(12px, env(safe-area-inset-bottom, 0px));
   padding-left: max(12px, env(safe-area-inset-left, 0px));
   padding-right: max(12px, env(safe-area-inset-right, 0px));
+}
+
+.play-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 3vmin, 28px);
+  /* お手本（80px 以上）は、⏏・？（56px）より高いので、絵と重ならない */
+  min-height: var(--sample-size);
+}
+
+.replay {
+  flex: none;
+  width: clamp(56px, 13vmin, 88px);
+  height: clamp(56px, 13vmin, 88px);
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-size: clamp(1.6rem, 6vmin, 2.6rem);
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgb(0 0 0 / 0.18);
+}
+
+.replay:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.18);
+}
+
+/* お手本。押せない絵なので、ボタンの見た目（影・カーソル）は付けず、色の違う太い枠で囲む */
+.sample {
+  flex: none;
+  position: relative;
+  width: var(--sample-size);
+  height: var(--sample-size);
+  border: clamp(4px, 1vmin, 8px) solid var(--sample-frame);
+  border-radius: clamp(16px, 4vmin, 32px);
+  background: #ffffff;
+  pointer-events: none;
+}
+
+.sample img {
+  position: absolute;
+  inset: clamp(4px, 1.2vmin, 12px);
+  width: calc(100% - 2 * clamp(4px, 1.2vmin, 12px));
+  height: calc(100% - 2 * clamp(4px, 1.2vmin, 12px));
+  object-fit: contain;
+  -webkit-user-drag: none;
+}
+
+/* 4 枚は横に 1 列で並べ、画面に収まる範囲で大きくする（正方形のカード）。
+   縦長の画面（横に 4 枚では小さすぎる）だけ 2×2 にする。
+   大きさは段そのもの（container）の幅と高さから決める */
+.cards {
+  --gap: clamp(12px, 4vmin, 40px);
+  --pad: clamp(6px, 1.5vmin, 14px);
+  --size: min(calc((100cqw - 3 * var(--gap)) / 4), 100cqh);
+  /* cqw・cqh を知らないブラウザ（iOS 15 以前の Safari など）では --size が無効になり、カードが 0×0 になる。
+     そのときだけ、画面の大きさから段の幅と高さを見積もって使う（下の @supports）。
+     高さ = 画面 − 上下の余白 − 上の段（お手本）− 点の段 − 段の間 2 つ。幅 = 画面 − 左右の余白 */
+  --band-w: calc(100vw - 24px);
+  --band-h: calc(
+    100vh -
+    24px -
+    var(--sample-size) -
+    clamp(14px, 3vmin, 24px) -
+    2 *
+    clamp(8px, 3vmin, 24px)
+  );
+  --fallback-size: min(calc((var(--band-w) - 3 * var(--gap)) / 4), var(--band-h));
+  container-type: size;
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  place-content: center;
+  gap: var(--gap);
+  min-height: 0;
+}
+
+@media (orientation: portrait) {
+  .cards {
+    --size: min(calc((100cqw - var(--gap)) / 2), calc((100cqh - var(--gap)) / 2));
+    --fallback-size: min(
+      calc((var(--band-w) - var(--gap)) / 2),
+      calc((var(--band-h) - var(--gap)) / 2)
+    );
+    grid-template-columns: repeat(2, auto);
+  }
+}
+
+.card {
+  /* --size の cqw・cqh は、カードから見た段（.cards）の幅と高さになる */
+  width: var(--size);
+  height: var(--size);
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: clamp(16px, 4vmin, 32px);
+  background: #ffffff;
+  box-shadow: 0 5px 0 rgb(0 0 0 / 0.12);
+  cursor: pointer;
+}
+
+/* .card の後ろに置く。前に置くと、後ろの width: var(--size) が上書きし、無効になったまま 0×0 になる
+   （var() の無効は値を使う時点で起きるので、先に書いた値には戻らない） */
+@supports not (width: 1cqw) {
+  .card {
+    width: var(--fallback-size);
+    height: var(--fallback-size);
+  }
+}
+
+/* 絵はカードの余白の内側に、絶対配置で収める（高さの % が効かず、下にはみ出すため） */
+.card img {
+  position: absolute;
+  inset: var(--pad);
+  width: calc(100% - 2 * var(--pad));
+  height: calc(100% - 2 * var(--pad));
+  object-fit: contain;
+  /* 絵ではなくボタンが触れられるように。長押しで画像のメニューが出ないように */
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.card:focus-visible,
+.replay:focus-visible {
+  outline: 4px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.play-bottom {
+  display: flex;
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .replay:active {
+    transform: none;
+  }
 }
