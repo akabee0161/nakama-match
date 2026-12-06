@@ -79,10 +79,12 @@
      そのときだけ、画面の大きさから段の幅と高さを見積もって使う（下の @supports）。
      高さ = 画面 − 上下の余白 − 上の段（お手本）− 点の段 − 段の間 2 つ。幅 = 画面 − 左右の余白 */
   --pad-x: calc(
-    max(12px, env(safe-area-inset-left, 0px)) + max(12px, env(safe-area-inset-right, 0px))
+    max(12px, env(safe-area-inset-left, 0px)) +
+    max(12px, env(safe-area-inset-right, 0px))
   );
   --pad-y: calc(
-    max(12px, env(safe-area-inset-top, 0px)) + max(12px, env(safe-area-inset-bottom, 0px))
+    max(12px, env(safe-area-inset-top, 0px)) +
+    max(12px, env(safe-area-inset-bottom, 0px))
   );
   --band-w: calc(100vw - var(--pad-x));
   --band-h: calc(
