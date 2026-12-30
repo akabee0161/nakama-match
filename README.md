@@ -1,25 +1,43 @@
-# なかまさがし
+# なかまさがし (nakama-match)
 
-2 歳向けの知育ゲーム。字が読めなくても遊べる。
+お手本の絵と同じ仲間を選びます。3 歳からの、字が読めなくても遊べる知育ゲームです。
 
-公開先: https://ankardo.com/play/nakama-match/
+*Pick the picture that belongs to the same group as the example. An educational game for ages 3 and up; no reading needed. → [English README](README.en.md)*
 
-## 作り方
+▶ [遊ぶ](https://ankardo.com/play/nakama-match/)（タブレット・スマホの横向き・PC。無料で、広告も登録もありません）
 
-- Vite + TypeScript + Vitest + Biome。`base` は `/play/nakama-match/`、ビルドの出力は `out/play/nakama-match/`
-- `src/common/`: 知育ゲームで共通の部分（素材の一覧・音・長押し・タイトル画面・「？」・⏏・はねる動き）。ankardo の `templates/chiiku-game/` の写し（写した元は `template.md`）
-- `src/game/`: このゲームの遊び
-- `public/chiiku/`: 共通素材（絵・声・一覧・クレジット）。ankardo の `shared-assets/chiiku/` のコピーで、手で直さない。コピーし直すには ankardo のフォルダで `./scripts/copy-assets.sh chiiku <このリポジトリのパス> [--no-cry]`（鳴き声 `cry/` を使わないゲームは `--no-cry`）。コピー元は `chiiku-assets.md`
+<img src="https://ankardo.com/screenshots/nakama-match/01.png" width="480" alt="なかまさがしの画面">
 
-```sh
-npx npm@10 ci   # ロックファイルは CI と同じ npm 10 で作る。`npm install` は使わない（手元の npm が違うとロックが壊れ、deploy が止まる。依存を足すときは CLAUDE.md の手順）
-npm run dev     # 開発サーバ（素材を入れてから）
-npm test        # Vitest
-npm run lint    # Biome
-npm run build   # tsc → vite build（out/ に出る）
+## 遊び方
+
+- お手本の絵を見て、並んだ絵から同じ仲間をタッチする
+- スピーカーのボタンで、もう一度聞ける
+- 左上のボタンを長押しすると、はじめの画面に戻る
+
+## 開発
+
+[Ankardo](https://github.com/akabee0161/ankardo) の知育ゲームに共通のひな形と素材から作っています。TypeScript と Vite で書いています。
+
+```bash
+npx npm@10 ci   # npm 10 で入れる（CI と同じ版）
+npm run dev     # 開発サーバ
+npm test        # テスト
+npm run build   # 型の検査とビルド
 ```
 
-## クレジット
+| 場所 | 中身 |
+|---|---|
+| `src/game/` | このゲームの遊び |
+| `src/common/` | 知育ゲームに共通の部分（音・画面・長押しなど）。ひな形の写し |
+| `public/chiiku/` | 共通の絵と声。ankardo からのコピーなので、ここでは直さない |
 
-- 声: VOICEVOX:ずんだもん（タイトル画面の下に出す）
-- 素材の出典と条件は `public/chiiku/CREDITS.md`
+`develop` へのマージで確認用のプレビュー、`main` へのマージで本番に、GitHub Actions が公開します。
+
+## 詳しい文書
+
+- [開発の手引き](docs/development.md)：作り方と、直すときの注意
+
+## ライセンスとクレジット
+
+- 声: VOICEVOX:ずんだもん
+- 素材の出典と条件は [`public/chiiku/CREDITS.md`](public/chiiku/CREDITS.md)
